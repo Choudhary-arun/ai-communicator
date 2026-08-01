@@ -1,8 +1,11 @@
 import { useRef, useState } from "react";
+import { uploadAudio } from "../services/audio.service";
 
 export function useRecorder() {
     const [isRecording, setIsRecording] = useState(false);
     const [audioUrl, setAudioUrl] = useState("");
+    const [isUploading, setIsUploading] = useState(false);
+    const [uploadResult, setUploadResult] = useState("");
 
     const mediaRecorder = useRef<MediaRecorder | null>(null);
     const audioChunks = useRef<Blob[]>([]);
@@ -20,7 +23,7 @@ export function useRecorder() {
             audioChunks.current.push(event.data);
         };
 
-        mediaRecorder.current.onstop = () => {
+        mediaRecorder.current.onstop = async () => {
             const blob = new Blob(audioChunks.current, {
                 type: "audio/webm",
             });
@@ -28,6 +31,19 @@ export function useRecorder() {
             const url = URL.createObjectURL(blob);
 
             setAudioUrl(url);
+
+            try {
+                setIsUploading(true);
+
+                const response = await uploadAudio(blob);
+
+                setUploadResult(response.filename);
+            } catch (error) {
+                console.error(error);
+                setUploadResult("Upload Failed");
+            } finally {
+                setIsUploading(false);
+            }
         };
 
         mediaRecorder.current.start();
@@ -44,5 +60,7 @@ export function useRecorder() {
         audioUrl,
         startRecording,
         stopRecording,
+        isUploading,
+        uploadResult,
     };
 }

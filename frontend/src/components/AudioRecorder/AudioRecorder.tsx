@@ -6,6 +6,8 @@ export default function AudioRecorder() {
         audioUrl,
         startRecording,
         stopRecording,
+        isUploading,
+        uploadResult,
     } = useRecorder();
 
     return (
@@ -20,6 +22,14 @@ export default function AudioRecorder() {
                 <button onClick={stopRecording}>
                     Stop Recording
                 </button>
+            )}
+
+            {isUploading && <p>Uploading...</p>}
+
+            {uploadResult && (
+                <p>
+                    ✅ Uploaded: {uploadResult}
+                </p>
             )}
 
             {audioUrl && (
