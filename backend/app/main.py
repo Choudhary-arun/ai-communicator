@@ -1,10 +1,13 @@
-from pathlib import Path
-import shutil
-
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="AI Communicator API")
+from app.api.health import router as health_router
+from app.api.audio import router as audio_router
+
+app = FastAPI(
+    title="AI Communicator API",
+    version="1.0.0"
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -14,19 +17,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-UPLOAD_DIR = Path("uploads")
-UPLOAD_DIR.mkdir(exist_ok=True)
-
-
-@app.post("/upload-audio")
-async def upload_audio(file: UploadFile = File(...)):
-    file_path = UPLOAD_DIR / file.filename
-
-    with file_path.open("wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-
-    return {
-    "success": True,
-    "message": "Audio uploaded successfully",
-    "filename": file.filename,
-}
+app.include_router(health_router)
+app.include_router(audio_router)

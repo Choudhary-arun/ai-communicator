@@ -5,7 +5,7 @@ export async function uploadAudio(blob: Blob) {
 
     formData.append("file", blob, "recording.webm");
 
-    const response = await api.post("/upload-audio", formData);
+    const response = await api.post("/audio/upload", formData);
 
     return response.data;
 }
