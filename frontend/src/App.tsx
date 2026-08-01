@@ -1,24 +1,15 @@
-import { useEffect, useState } from "react";
-import { api } from "./api/client";
+import AudioRecorder from "./components/AudioRecorder/AudioRecorder";
 
 function App() {
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    api.get("/")
-      .then((response) => {
-        setMessage(response.data.message);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  }, []);
-
   return (
-    <div style={{ padding: "2rem" }}>
+    <div
+      style={{
+        padding: "2rem",
+      }}
+    >
       <h1>🌍 AI Communicator</h1>
 
-      <h2>{message}</h2>
+      <AudioRecorder />
     </div>
   );
 }
