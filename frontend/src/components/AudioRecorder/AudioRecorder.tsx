@@ -6,13 +6,42 @@ export default function AudioRecorder() {
         audioUrl,
         startRecording,
         stopRecording,
-        isUploading,
-        uploadResult,
+        transcript,
+        translation,
+        sourceLanguage,
+        targetLanguage,
+        setSourceLanguage,
+        setTargetLanguage,
     } = useRecorder();
 
     return (
         <div>
             <h2>🎤 Audio Recorder</h2>
+            <div style={{ marginBottom: "20px" }}>
+                <div>
+                    <label>Source Language: </label>
+                    <select
+                        value={sourceLanguage}
+                        onChange={(e) => setSourceLanguage(e.target.value)}
+                    >
+                        <option value="en">English</option>
+                        <option value="ja">Japanese</option>
+                    </select>
+                </div>
+
+                <br />
+
+                <div>
+                    <label>Target Language: </label>
+                    <select
+                        value={targetLanguage}
+                        onChange={(e) => setTargetLanguage(e.target.value)}
+                    >
+                        <option value="ja">Japanese</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+            </div>
 
             {!isRecording ? (
                 <button onClick={startRecording}>
@@ -24,12 +53,18 @@ export default function AudioRecorder() {
                 </button>
             )}
 
-            {isUploading && <p>Uploading...</p>}
+            {transcript && (
+                <div style={{ marginTop: "20px" }}>
+                    <h3>Transcript</h3>
+                    <p>{transcript}</p>
+                </div>
+            )}
 
-            {uploadResult && (
-                <p>
-                    ✅ Uploaded: {uploadResult}
-                </p>
+            {translation && (
+                <div style={{ marginTop: "20px" }}>
+                    <h3>Translation</h3>
+                    <p>{translation}</p>
+                </div>
             )}
 
             {audioUrl && (

@@ -5,10 +5,12 @@ export function useRecorder() {
     const [isRecording, setIsRecording] = useState(false);
     const [audioUrl, setAudioUrl] = useState("");
     const [isUploading, setIsUploading] = useState(false);
-    const [uploadResult, setUploadResult] = useState("");
-
+    const [transcript, setTranscript] = useState("");
+    const [translation, setTranslation] = useState("");
     const mediaRecorder = useRef<MediaRecorder | null>(null);
     const audioChunks = useRef<Blob[]>([]);
+    const [sourceLanguage, setSourceLanguage] = useState("en");
+    const [targetLanguage, setTargetLanguage] = useState("ja");
 
     const startRecording = async () => {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -28,19 +30,27 @@ export function useRecorder() {
                 type: "audio/webm",
             });
 
-            const url = URL.createObjectURL(blob);
+            const response = await uploadAudio(
+                blob,
+                sourceLanguage,
+                targetLanguage
+            );
 
-            setAudioUrl(url);
+            setAudioUrl(response);
 
             try {
                 setIsUploading(true);
 
-                const response = await uploadAudio(blob);
+                const response = await uploadAudio(
+                    blob,
+                    sourceLanguage,
+                    targetLanguage
+                );
 
-                setUploadResult(response.filename);
+                setTranscript(response.transcript);
+                setTranslation(response.translation);
             } catch (error) {
                 console.error(error);
-                setUploadResult("Upload Failed");
             } finally {
                 setIsUploading(false);
             }
@@ -58,9 +68,14 @@ export function useRecorder() {
     return {
         isRecording,
         audioUrl,
+        transcript,
+        translation,
+        isUploading,
+        sourceLanguage,
+        targetLanguage,
+        setSourceLanguage,
+        setTargetLanguage,
         startRecording,
         stopRecording,
-        isUploading,
-        uploadResult,
     };
 }
